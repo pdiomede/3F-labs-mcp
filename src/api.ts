@@ -86,7 +86,9 @@ export class Reader {
     if (!pending) {
       pending = this.download(url, chain)
         .then((item) => {
-          if (this.cache.size >= 64)
+          this.cache.delete(url);
+          // A full overview reads about 70 URLs, so keep room for all of them.
+          if (this.cache.size >= 128)
             this.cache.delete(this.cache.keys().next().value!);
           this.cache.set(url, item);
           return item;
@@ -95,6 +97,9 @@ export class Reader {
       this.pending.set(url, pending);
     }
     return { ...(await pending), cached: false };
+  }
+  forget(url: string) {
+    this.cache.delete(url);
   }
 }
 export class Api {
@@ -129,15 +134,19 @@ export class Api {
       personal,
     );
     const result = schema.safeParse(data);
-    if (!result.success)
+    if (!result.success) {
+      this.reader.forget(source);
       throw new Problem(
         "Unexpected response shape at " +
           result.error.issues[0].path.join(".") +
           ".",
       );
+    }
     const item = result.data as Record<string, unknown>;
-    if (chainId !== null && item.chainId != null && item.chainId !== chainId)
+    if (chainId !== null && item.chainId != null && item.chainId !== chainId) {
+      this.reader.forget(source);
       throw new Problem("Chain mismatch in response.");
+    }
     this.sources.push({
       source: personal
         ? source.replace(/0x[0-9a-fA-F]{40}/g, "[address]")

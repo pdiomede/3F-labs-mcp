@@ -29,7 +29,7 @@ export async function selection(api: Api, p: Selector) {
     throw new Problem(
       "No unique matching tier. Use list_vaults or an explicit offline model.",
     );
-  if (!v.active)
+  if (!v.active || !a.active)
     api.warnings.add("Inactive vault. This is not a deposit opportunity.");
   return { a, v, c };
 }
@@ -52,6 +52,8 @@ function linked({ r, c, v }: Entry) {
       : null,
   };
 }
+// Upstream encodes some unlimited caps as near-uint256 values.
+const UNLIMITED = 2n ** 128n;
 export function calendar(a: Asset, v: Vault) {
   return {
     asset: a.slug,
@@ -64,7 +66,8 @@ export function calendar(a: Asset, v: Vault) {
     guaranteedLatest: null,
     businessCalendar: null,
     windows: v.openIntents.map((o) => {
-      const cap = o.depositCap == null ? null : BigInt(o.depositCap);
+      const indexed = o.depositCap == null ? null : BigInt(o.depositCap);
+      const cap = indexed != null && indexed >= UNLIMITED ? null : indexed;
       const left =
         cap == null
           ? null
@@ -99,7 +102,13 @@ function row(e: Entry) {
     calendar(a, v);
   const take = (t: string) =>
     windows
-      .filter((o) => o.type === t && o.cutoffPast !== true)
+      .filter(
+        (o) =>
+          o.type === t &&
+          o.cutoffPast !== true &&
+          // In-kind deposits of wrapped collateral have separate windows.
+          (t !== "deposit" || o.token === "USDC"),
+      )
       .sort((a, b) =>
         (a.nextPotentialLock ?? a.indexedCutoff ?? "~").localeCompare(
           b.nextPotentialLock ?? b.indexedCutoff ?? "~",
@@ -133,6 +142,7 @@ function row(e: Entry) {
     withdrawCadence,
     settlementDelay,
     nextDepositLock: deposit?.nextPotentialLock ?? null,
+    nextWithdrawalLock: redeem?.nextPotentialLock ?? null,
     withdrawalCutoff: redeem?.indexedCutoff ?? null,
     estimatedResolution: redeem?.estimatedResolution ?? null,
     depositCapRemaining: deposit?.remainingAbsoluteCapacity ?? null,

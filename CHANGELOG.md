@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.0.3 (2026-12-31)
+
+Data accuracy and compatibility release with 8 bug fixes.
+
+- **Clients:** full results now reach MCP clients that only read text.
+- **Vaults:** correct USDC deposit capacity, no false figures for unlimited caps, earlier withdrawal locks shown, and inactive assets flagged.
+- **Reliability:** bridge history accepts unclassified entries, bad responses are not cached, and overviews no longer overflow the cache.
+
 ## v0.0.2 (2026-12-30)
 
 Reliability release with 8 bug fixes.

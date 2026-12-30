@@ -133,7 +133,7 @@ export const vaultState = z.object({
 export const bridge = z.array(
   z.object({
     timestamp: z.number().int().nonnegative().max(253402300799),
-    direction: z.enum(["subscription", "redemption"]),
+    direction: z.enum(["subscription", "redemption"]).nullable(),
     amount: z.number().nonnegative(),
     fee: z.number().nonnegative().nullable(),
     auctions: z.number().int().nonnegative(),
