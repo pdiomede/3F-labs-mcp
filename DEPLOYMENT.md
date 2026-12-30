@@ -1,6 +1,6 @@
 # Deployment guide
 
-Nothing has been installed on a VPS. Use either the local stdio method or an authenticated HTTPS deployment. All commands assume the project root and Node.js 26.
+Use either the local stdio method or an authenticated HTTPS deployment. All commands assume the project root and Node.js 26.
 
 ## 1. Local and private access
 
@@ -50,4 +50,4 @@ Expect a JSON resource document and HTTP 401 with WWW-Authenticate. If these fai
 6. In your MCP client, add a remote server with the HTTPS address ending in /mcp and configure OAuth. Copy the exact redirect URI shown by the client into the issuer's allowlist. Do not guess a generic callback. Review the tool permissions and sign in. Use the issuer's logs to resolve scope or audience errors. Refresh discovery after changing schemas.
 7. Test a read-only query such as “List the active FalconX tiers on Ethereum with their net APYs and data timestamps.” Verify client discovery and compare against the live 3F app. For Docker, stop just this isolated project with `docker compose down`.
 
-A tunnel or public endpoint is required for cloud access. A local stdio server alone is only accessible to local clients. Neither deployment method has been activated by this build.
+A tunnel or public endpoint is required for cloud access. A local stdio server alone is only accessible to local clients.
