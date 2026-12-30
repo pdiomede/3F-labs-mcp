@@ -135,8 +135,8 @@ export function application(
   app.all("/mcp", (_req, res) => {
     res.set("Allow", "POST").sendStatus(405);
   });
-  const onError: express.ErrorRequestHandler = (_err, _req, res, _next) => {
-    if (!res.headersSent) res.sendStatus(400);
+  const onError: express.ErrorRequestHandler = (err, _req, res, _next) => {
+    if (!res.headersSent) res.sendStatus(err.status === 413 ? 413 : 400);
   };
   app.use(onError);
   return app;

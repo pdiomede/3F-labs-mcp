@@ -180,6 +180,15 @@ export async function stressCase(api: Api, p: z.infer<typeof stressSchema>) {
   };
 }
 export async function compare(api: Api, p: z.infer<typeof compareSchema>) {
+  if (
+    p.options.some(
+      (o) =>
+        o.bridgeDays != null &&
+        o.yieldDays != null &&
+        o.yieldDays > o.bridgeDays,
+    )
+  )
+    throw new Problem("yieldDays must be between 0 and bridgeDays.");
   const rows = [];
   for (const option of p.options) {
     const { m, info, live } = await model(api, {
@@ -188,6 +197,16 @@ export async function compare(api: Api, p: z.infer<typeof compareSchema>) {
     });
     const activePhase = active(m, p.days);
     const cadence = live?.a.withdrawSettlement ?? live?.a.settlement;
+    const exitRequested =
+      Boolean(option.bridgeDays) && option.yieldDays != null;
+    const depleted = activePhase.end.lte(0);
+    if (exitRequested && depleted)
+      api.warnings.add(
+        option.asset +
+          " " +
+          option.leverage +
+          "x: modeled equity depleted, no exit estimate.",
+      );
     rows.push({
       ...info,
       cadence,
@@ -195,12 +214,12 @@ export async function compare(api: Api, p: z.infer<typeof compareSchema>) {
       creditExposure: live?.a.categories,
       active: activePhase.output,
       redemption:
-        option.bridgeDays && option.yieldDays != null
+        exitRequested && !depleted
           ? exit(
               m,
               p.days,
-              option.bridgeDays,
-              option.yieldDays,
+              option.bridgeDays!,
+              option.yieldDays!,
               option.bridgeAprPct ?? null,
             )
           : null,

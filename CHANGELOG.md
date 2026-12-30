@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.0.2 (2026-12-30)
+
+Reliability release with 8 bug fixes.
+
+- **Simulations:** vault comparison rejects impossible yield periods and no longer fails when one option loses all equity.
+- **Coverage:** no more false "incomplete" or "registry mismatch" flags.
+- **Wallets:** mistyped checksummed addresses are rejected, share checks no longer skip silently, and failed intent reads are not shown as zero.
+- **HTTP:** oversized requests return 413.
+
 ## v0.0.1 (2026-12-30)
 
 Initial release with 12 read-only MCP tools.

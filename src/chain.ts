@@ -3,6 +3,7 @@ import {
   http,
   erc20Abi,
   getAddress,
+  isAddress,
   type Address,
 } from "viem";
 import { mainnet } from "viem/chains";
@@ -30,7 +31,13 @@ async function checked(c: number) {
   return client;
 }
 export async function wallet(api: Api, name: string): Promise<Address> {
-  if (/^0x[0-9a-f]{40}$/i.test(name)) return getAddress(name);
+  if (/^0x[0-9a-f]{40}$/i.test(name)) {
+    // Single-case input carries no EIP-55 checksum. Mixed case must match it.
+    const hex = name.slice(2);
+    if (hex !== hex.toUpperCase() && !isAddress(name))
+      throw new Problem("Address checksum mismatch. Check for typos.");
+    return getAddress(name.toLowerCase());
+  }
   try {
     const client = await checked(1);
     const address = await client.getEnsAddress({ name: normalize(name) });

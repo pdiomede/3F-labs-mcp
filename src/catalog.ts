@@ -175,7 +175,13 @@ export async function catalog(
             network.status +
             " but the production LP gateway returns assets.",
         );
-      const list = p.asset ? [identify(items, p.asset)] : items;
+      // An asset listed on only one network is not a failure on the others.
+      const key = p.asset;
+      const list = !key
+        ? items
+        : items.some((a) => eq(a.slug, key) || eq(a.asset, key))
+          ? [identify(items, key)]
+          : [];
       const states = await batch(list, async (a) =>
         api.optional(a.slug, async () => {
           const state = await api.state(c, a.slug);
@@ -185,7 +191,7 @@ export async function catalog(
           return a.slug;
         }),
       );
-      if (!p.asset && r)
+      if (!p.asset && r && states.every(Boolean))
         for (const m of r.contracts.filter(
           (m) =>
             m.chainId === c &&
@@ -223,7 +229,7 @@ export async function catalog(
     .filter((v) => overview || !p.activeOnly || v.active)
     .sort((a, b) => (b[sort] ?? -Infinity) - (a[sort] ?? -Infinity));
   const outOfRegistry = rows
-    .filter((v) => !v.registryMatched)
+    .filter((v) => r && !v.registryMatched)
     .map((v) => ({ chainId: v.chainId, address: v.address, active: v.active }));
   if (unmatched.length || outOfRegistry.length)
     api.warnings.add(

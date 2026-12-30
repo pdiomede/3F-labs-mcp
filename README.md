@@ -1,6 +1,6 @@
 # 3F Labs MCP
 
-**v0.0.1** · [MIT License](LICENSE.md)
+**v0.0.2** · [MIT License](LICENSE.md)
 
 This is independent work by Paolo Diomede. The project is not affiliated with, endorsed by, or maintained by 3F Labs.
 
@@ -22,13 +22,24 @@ npm test
 
 ## Connect
 
-For Codex, run this command from the project directory.
+The server works with any MCP client.
 
-```sh
-codex mcp add threef -- "$(command -v node)" "$PWD/dist/index.js"
+**Local (stdio):** register this command in your client, using the absolute path to the project.
+
+```json
+{
+  "mcpServers": {
+    "threef": {
+      "command": "node",
+      "args": ["/absolute/path/to/3F-labs-mcp/dist/index.js"]
+    }
+  }
+}
 ```
 
-For ChatGPT, Docker or authenticated HTTPS, see the [deployment guide](DEPLOYMENT.md). Other local MCP clients can launch `node dist/index.js` over stdio.
+The configuration format varies between clients.
+
+**Remote (Streamable HTTP):** for Docker or authenticated HTTPS, see the [deployment guide](DEPLOYMENT.md).
 
 ## Try it
 

@@ -61,9 +61,10 @@ export async function holdings(
       latest && BigInt(latest.sharesRaw) === BigInt(x.balance)
         ? latest.basisUsd
         : null;
+    const vault = x.vaultAddress;
     const onchain =
-      verify && v
-        ? await api.optional("Share check", () => shares(api, c, w, v.address))
+      verify && vault
+        ? await api.optional("Share check", () => shares(api, c, w, vault))
         : null;
     return {
       apiPosition: x,
@@ -120,6 +121,8 @@ export async function pending(api: Api, c: number, w: Address, key?: string) {
       return items.filter((x) => x.assetSlug === s && BigInt(x.balance) > 0n);
     }),
   );
+  if (rows.length && rows.every((r) => r == null))
+    throw new Problem("Intent reads failed for every asset.");
   const intents = rows.flatMap((r) => r ?? []);
   if (intents.length > 40)
     api.warnings.add("Only first 40 balances expanded. Filter by asset.");
