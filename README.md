@@ -1,6 +1,6 @@
 # 3F Labs MCP
 
-**v0.0.3** · [MIT License](LICENSE.md)
+**v0.0.4** · [MIT License](LICENSE.md)
 
 This is independent work by Paolo Diomede. The project is not affiliated with, endorsed by, or maintained by 3F Labs.
 

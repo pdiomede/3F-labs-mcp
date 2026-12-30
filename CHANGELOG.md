@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.0.4 (2026-12-31)
+
+- **HTTP:** rate limits now apply per visitor, so anonymous traffic can no longer lock out the owner. Existing nginx setups must add the `X-Forwarded-For` line from the template.
+
 ## v0.0.3 (2026-12-31)
 
 Data accuracy and compatibility release with 8 bug fixes.

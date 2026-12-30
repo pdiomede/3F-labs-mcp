@@ -46,7 +46,7 @@ docker compose up --build -d
 docker compose ps
 ```
 
-4. Adapt deploy/nginx.conf.example as a separate virtual host on your own machine. Confirm domain, certificates and loopback port. Check configuration with `sudo nginx -t` before an authorized graceful reload. Keep the upstream private. The endpoint is stateless Streamable HTTP using POST with JSON responses. GET on /mcp is not an event stream.
+4. Adapt deploy/nginx.conf.example as a separate virtual host on your own machine. Confirm domain, certificates and loopback port. Check configuration with `sudo nginx -t` before an authorized graceful reload. Keep the upstream private. The proxy must overwrite X-Forwarded-For with the client address, as in the template, or all visitors share one rate limit. The endpoint is stateless Streamable HTTP using POST with JSON responses. GET on /mcp is not an event stream.
 5. Check the public metadata and the unauthorized challenge from a trusted terminal. Set PUBLIC_ORIGIN for these shell commands.
 
 ```sh

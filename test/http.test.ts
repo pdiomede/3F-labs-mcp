@@ -115,3 +115,10 @@ it("negotiates MCP, enumerates read-only tools and calls an offline model over H
     await client.close();
   }
 });
+it("rate limits each forwarded client separately", async () => {
+  const from = async (ip: string) =>
+    (await fetch(url + "/mcp", { headers: { "x-forwarded-for": ip } })).status;
+  for (let i = 0; i < 90; i++) await from("203.0.113.1");
+  expect(await from("203.0.113.1")).toBe(429);
+  expect(await from("203.0.113.2")).toBe(401);
+});

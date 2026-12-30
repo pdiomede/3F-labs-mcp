@@ -12,6 +12,8 @@ server {
         proxy_set_header Host $host;
         proxy_set_header Authorization $http_authorization;
         proxy_set_header X-Forwarded-Proto https;
+        # Overwrite, never append: the backend rate limits by this address.
+        proxy_set_header X-Forwarded-For $remote_addr;
         proxy_set_header Connection "";
         proxy_read_timeout 120s;
         proxy_buffering off;

@@ -42,6 +42,9 @@ export function application(
     resource = origin.origin + "/mcp",
     metaPath = "/.well-known/oauth-protected-resource/mcp";
   app.disable("x-powered-by");
+  // Rate limits need the real client address. Accept X-Forwarded-For only from
+  // a proxy on this machine or a private network, never from public peers.
+  app.set("trust proxy", ["loopback", "uniquelocal"]);
   app.use(helmet());
   app.use((_req, res, next) => {
     res.set("Cache-Control", "no-store");
